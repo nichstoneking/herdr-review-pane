@@ -75,6 +75,60 @@ export async function viewPR(number, w) {
   return { ...JSON.parse(await gh(["pr", "view", String(number), "--json", "number,title,author,headRefName,baseRefName,isDraft,url,updatedAt"], w)), requested: false };
 }
 
+const INBOX_PR = "number title url updatedAt isDraft headRefName baseRefName author { login } repository { nameWithOwner }";
+const INBOX = `query {
+  viewer { login }
+  direct: search(query: "is:pr is:open archived:false user-review-requested:@me sort:updated-desc", type: ISSUE, first: 50) { nodes { ... on PullRequest { ${INBOX_PR} } } }
+  teams: search(query: "is:pr is:open archived:false review-requested:@me sort:updated-desc", type: ISSUE, first: 50) { nodes { ... on PullRequest { ${INBOX_PR} } } }
+  mine: search(query: "is:pr is:open archived:false author:@me sort:updated-desc", type: ISSUE, first: 50) { nodes { ... on PullRequest { ${INBOX_PR}
+    reviewThreads(first: 100) { nodes { id isResolved isOutdated path line originalLine
+      comments(first: 1) { totalCount nodes { body url author { login } } }
+      latest: comments(last: 1) { nodes { author { login } } }
+    } } } } }
+}`;
+
+const inboxPR = (p) => ({ number: p.number, title: p.title, url: p.url, updatedAt: p.updatedAt, isDraft: p.isDraft, headRefName: p.headRefName, baseRefName: p.baseRefName, author: p.author, repo: p.repository.nameWithOwner });
+
+async function loadInbox(w) {
+  const data = JSON.parse(await graphql(INBOX, {}, w)).data ?? {};
+  const me = data.viewer?.login ?? null;
+  const prs = (search) => (search?.nodes ?? []).filter((p) => p?.number);
+  const direct = new Set(prs(data.direct).map((p) => p.url));
+  const review = [...prs(data.direct), ...prs(data.teams).filter((p) => !direct.has(p.url))]
+    .map((p) => ({ ...inboxPR(p), direct: direct.has(p.url) }));
+  const mine = prs(data.mine).map((p) => ({
+    ...inboxPR(p),
+    threads: (p.reviewThreads?.nodes ?? []).filter((t) => !t.isResolved).map((t) => {
+      const first = t.comments.nodes[0];
+      return {
+        id: t.id, path: t.path, line: t.line ?? t.originalLine ?? null, outdated: t.isOutdated,
+        who: first?.author?.login ?? "ghost", text: (first?.body ?? "").replace(/\s+/g, " ").trim(), url: first?.url ?? p.url,
+        replies: Math.max(0, (t.comments.totalCount ?? 1) - 1),
+        waiting: t.latest.nodes[0]?.author?.login !== me,
+      };
+    }),
+  })).filter((p) => p.threads.length);
+  return { me, review, mine, at: Date.now() };
+}
+
+const inboxes = new Map();
+let inboxWaiters = [];
+
+export function inbox(w, fresh = false) {
+  const key = w.on ?? "", cached = inboxes.get(key);
+  if (cached && !fresh && Date.now() - cached.at < 30000) return cached.load;
+  const load = loadInbox(w);
+  inboxes.set(key, { at: Date.now(), load });
+  load.then((data) => {
+    const waiters = inboxWaiters;
+    inboxWaiters = [];
+    for (const wake of waiters) wake(data);
+  }, () => { if (inboxes.get(key)?.load === load) inboxes.delete(key); });
+  return load;
+}
+
+export const nextInbox = () => new Promise((wake) => inboxWaiters.push(wake));
+
 // Where worktrees go (the worktree mod's setting), on the repo's machine.
 async function worktreesDir(w) {
   const raw = await readTextFile(`${appHome()}/settings.json`).catch(() => null);

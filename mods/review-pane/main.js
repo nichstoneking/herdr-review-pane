@@ -19,13 +19,14 @@
 
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, Popup, Textarea, TextareaState } from "gpui-base";
-import { knownAgents, nextCommand, notify, panes, props, run, settings, spaces, theme, watchFolder } from "herdr";
+import { nextCommand, notify, props, run, settings, spaces, theme, watchFolder } from "herdr";
 import { act, commit, diff, editor, git, message, send, status } from "./engine.js";
 import { Scroller } from "./scroller.js";
 import { unzoom } from "./zoom.js";
 import { color, isDark, readable } from "./paint.js";
-import { addThread, agentMessage, agentName, agentsFor, anchorOf, notesKey, notesOf, rangeOf, removeThreads } from "./review.js";
+import { addThread, agentMessage, agentName, agentsFor, anchorOf, notesKey, notesOf, openReviewTab, rangeOf, removeThreads } from "./review.js";
 import { checkoutPR, listPRs, prThreads, readPR, replyToThread, setResolved, submitReview, viewPR, viewerLogin } from "./github.js";
+import { InboxButton, InboxPopup } from "./inbox.js";
 import { COMPOSER, SIDE_PAD, composerView, threadHeight, threadView } from "./threads.js";
 
 const ROW = 18;      // a diff line
@@ -39,7 +40,7 @@ const LOADS = 4;     // diffs loading at once
 const ICONS = "mods/review-pane/icons";
 
 const icon = (name, size, c) => svg(`${ICONS}/${name}.svg`).size(size).flex_none().text_color(c);
-const nbsp = (s) => s.replace(/ /g, " ");
+const nbsp = (s) => s.replace(/ /g, " ");
 
 // The engine's code spans of a row, without its marker (▌) and number.
 const codeSpans = (row) => (row.s ?? []).filter(([text, fg]) => fg !== "@gutter" && text !== "▌");
@@ -67,6 +68,8 @@ function pairs(rows) {
 export default class ChangesTab extends View {
   init(initial, cx) {
     const p = props() ?? initial ?? {};
+    if (p.part === "inbox") { this.part = new InboxButton(cx); return; }
+    if (p.part === "inbox-popup") { this.part = new InboxPopup(p, cx, this); return; }
     this.cwd = p.cwd ?? null;
     this.on = p.on ?? null;
     this.space = p.space ?? spaces().find((s) => s.active)?.id ?? null;
@@ -109,7 +112,8 @@ export default class ChangesTab extends View {
     this.ghBusy = null;       // a GitHub thread being replied to or (un)resolved
     this.gitdirs = new Map(); // root -> its git dir
     this.prChecked = new Set();
-    this.prList = null;       // the PR picker: {prs, error, busy} while open
+    this.prList = null;       // the PR picker: {prs, error} while open
+    this.startingPR = null;
     this.review = null;       // the Review box: {error, busy} while open
     this.reviewInput = TextareaState.new({ placeholder: "Review summary (optional)", rows: 3 });
     this.over = {};           // which popup trigger the pointer is on
@@ -575,7 +579,7 @@ export default class ChangesTab extends View {
 
   openPRs(cx) {
     if (this.prList) { this.prList = null; return cx.notify(); }
-    this.prList = { prs: null, error: null, busy: null };
+    this.prList = { prs: null, error: null };
     cx.spawn(async (cx) => {
       try {
         const prs = await listPRs(this.where());
@@ -590,49 +594,24 @@ export default class ChangesTab extends View {
 
   startPR(number, cx) {
     const st = this.status;
-    if (!st || !number) return;
-    if (!this.prList) this.prList = { prs: null, error: null, busy: null };
-    this.prList.busy = number;
-    this.prList.error = null;
+    if (!st || !number || this.startingPR) return;
+    this.startingPR = number;
+    if (this.prList) this.prList.error = null;
     cx.spawn(async (cx) => {
       try {
         const pr = this.prList?.prs?.find((p) => p.number === number) ?? await viewPR(number, this.where());
         const { dir, info } = await checkoutPR(pr, { root: st.root, on: this.on });
-        await this.openReviewTab(dir, info, cx);
+        await openReviewTab(dir, info, { on: this.on, space: this.space ?? spaces().find((s) => s.active)?.id, root: st.root }, cx);
         this.prList = null;
       } catch (e) {
-        if (this.prList) Object.assign(this.prList, { busy: null, error: message(e) });
+        if (this.prList) this.prList.error = message(e);
         else notify({ title: `Couldn't start reviewing #${number}`, body: message(e), level: "error" });
+      } finally {
+        this.startingPR = null;
       }
       cx.notify();
     });
     cx.notify();
-  }
-
-  // The review's tab in this space: the reviewer agent left, a review pane
-  // in PR mode right. Already open: go there.
-  async openReviewTab(dir, info, cx) {
-    const space = this.space ?? spaces().find((s) => s.active)?.id;
-    const split = (pane) => run("pane.split", { pane, direction: "right", mod: "review-pane", props: { cwd: dir, on: this.on, space, pr: info } });
-    const open = panes().find((p) => p.cwd === dir || p.cwd?.startsWith(`${dir}/`));
-    if (open) {
-      run("tab.select", { id: open.tab });
-      if (!panes().some((p) => p.tab === open.tab && p.mod === "review-pane")) split(open.pane);
-      return;
-    }
-    // The reviewer: the program of the space's agent if it's one you can start, else your most picked.
-    const usual = this.agents()[0]?.program?.key;
-    const known = (await knownAgents({ on: this.on }).catch(() => [])).filter((a) => a.installed);
-    const agent = known.find((a) => a.key === usual) ?? known[0];
-    const before = spaces().find((s) => s.id === space)?.tabs.find((t) => t.active)?.id;
-    run("tab.new", { name: `PR #${info.number}`, space, folder: dir, ...(agent ? { argv: agent.run } : {}) });
-    for (let i = 0; i < 40; i++) {
-      await cx.sleep(150);
-      const tab = spaces().find((s) => s.id === space)?.tabs.find((t) => t.active);
-      const first = tab && tab.id !== before ? panes().find((p) => p.tab === tab.id) : null;
-      if (first) return split(first.pane);
-    }
-    notify({ title: `PR #${info.number}`, body: `Checked out in ${dir}, but its tab didn't show up`, level: "warning" });
   }
 
   pending() {
@@ -785,7 +764,12 @@ export default class ChangesTab extends View {
 
   // ---- drawing ----------------------------------------------------------------
 
+  close() {
+    this.part?.close?.();
+  }
+
   render(cx) {
+    if (this.part) return this.part.render(cx);
     const t = theme();
     const b = this.build();
     this.loadNear(cx);
@@ -908,7 +892,7 @@ export default class ChangesTab extends View {
         .child(div().flex_1().min_w(0).truncate().child(pr.title))
         .when(pr.requested, (e) => e.child(div().flex_none().px(6).rounded(5).border_1().border_color(t.accent).text_size(10.5).text_color(t.accent).child("review requested")))
         .when(pr.isDraft, (e) => e.child(div().flex_none().text_size(10.5).text_color(t.dim).child("draft")))
-        .child(div().flex_none().text_size(11).text_color(t.dim).child(p.busy === pr.number ? "Checking out…" : `@${pr.author?.login ?? "?"}`)));
+        .child(div().flex_none().text_size(11).text_color(t.dim).child(this.startingPR === pr.number ? "Checking out…" : `@${pr.author?.login ?? "?"}`)));
     const menu = v_flex().id("pr-list").w(480).max_h(420).mt(4).p(4).rounded(8).bg(t.popover).border_1().border_color(t.border).shadow_lg()
       .overflow_y_scrollbar().text_color(t.foreground).children(rows);
     return this.popup("prs", trigger, menu, () => { this.prList = null; });

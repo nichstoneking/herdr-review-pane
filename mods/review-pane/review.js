@@ -9,7 +9,7 @@
 // line numbers of the last and first selected rows; thread is [{who: "you",
 // text, at}].
 
-import { agents, panes, setShared, shared } from "herdr";
+import { agents, knownAgents, notify, panes, run, setShared, shared, spaces } from "herdr";
 
 const STORE = "review-pane.comments";
 
@@ -115,6 +115,31 @@ export function agentsFor(space, root) {
 }
 
 export const agentName = (a) => `${a.program?.name ?? a.app ?? "agent"} · ${a.address}`;
+
+// The review's tab in this space: the reviewer agent left, a review pane
+// in PR mode right. Already open: go there.
+export async function openReviewTab(dir, info, { on, space, root }, cx) {
+  const split = (pane) => run("pane.split", { pane, direction: "right", mod: "review-pane", props: { cwd: dir, on, space, pr: info } });
+  const open = panes().find((p) => p.cwd === dir || p.cwd?.startsWith(`${dir}/`));
+  if (open) {
+    run("tab.select", { id: open.tab });
+    if (!panes().some((p) => p.tab === open.tab && p.mod === "review-pane")) split(open.pane);
+    return;
+  }
+  // The reviewer: the program of the space's agent if it's one you can start, else your most picked.
+  const usual = agentsFor(space, root)[0]?.program?.key;
+  const known = (await knownAgents({ on }).catch(() => [])).filter((a) => a.installed);
+  const agent = known.find((a) => a.key === usual) ?? known[0];
+  const before = spaces().find((s) => s.id === space)?.tabs.find((t) => t.active)?.id;
+  run("tab.new", { name: `PR #${info.number}`, space, folder: dir, ...(agent ? { argv: agent.run } : {}) });
+  for (let i = 0; i < 40; i++) {
+    await cx.sleep(150);
+    const tab = spaces().find((s) => s.id === space)?.tabs.find((t) => t.active);
+    const first = tab && tab.id !== before ? panes().find((p) => p.tab === tab.id) : null;
+    if (first) return split(first.pane);
+  }
+  notify({ title: `PR #${info.number}`, body: `Checked out in ${dir}, but its tab didn't show up`, level: "warning" });
+}
 
 // What the agent gets: where, the lines, the GitHub conversation it's
 // about (if any), the message, and what it may do. Locally the agent works

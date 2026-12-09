@@ -1,6 +1,6 @@
 # Review pane for Herdr
 
-A [Herdr](https://herdr.dev) mod: a code-review pane that splits in beside your terminal. Every changed file stacked in one scrolling view (unified or split, syntax colors, changed words marked), comments on lines sent straight to the agent in your space, and pull-request reviews in their own worktree and tab: GitHub's threads on their lines, reply, resolve, pending comments, and Comment / Approve / Request changes.
+A [Herdr](https://herdr.dev) mod: a code-review pane that splits in beside your terminal. Every changed file stacked in one scrolling view (unified or split, syntax colors, changed words marked), comments on lines sent straight to the agent in your space, and pull-request reviews in their own worktree and tab: GitHub's threads on their lines, reply, resolve, pending comments, and Comment / Approve / Request changes. An Inbox lists, across all of GitHub, the PRs waiting for your review and the unresolved comments on yours.
 
 ![Review pane](preview.png)
 
@@ -10,7 +10,7 @@ Tell your Herdr agent:
 
 > Add the mod herdr.dev/mods/nichstoneking/herdr-review-pane
 
-or point it at this repo. It copies `mods/review-pane` and `mods/review-pane-button` into `~/.config/herdr-app/mods/`, puts the button in a bar of your layout, and adds `cmd-shift-g` from `keys.json` (asking first if you use that key).
+or point it at this repo. It copies `mods/review-pane` and `mods/review-pane-button` into `~/.config/herdr-app/mods/`, puts the button and the Inbox block (see `RECIPE.md`) in a bar of your layout, and adds `cmd-shift-g` from `keys.json` (asking first if you use that key).
 
 `RECIPE.md` is the full brief: what it looks like, how it behaves, and how it's built.
 
