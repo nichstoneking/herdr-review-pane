@@ -251,7 +251,7 @@ export class Tabs {
     const restore = sidebar?.hidden ? 28 : 0;
     const compact = rowWidth - Math.max(11, lightsPadding) - 12 - captions - restore - 28 < 90;
     const left = Math.max(compact ? 4 : 11, lightsPadding);
-    const right = compact ? 4 : 12;
+    const right = compact ? 4 : 8;
     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.

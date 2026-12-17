@@ -317,7 +317,7 @@
               "id": "review-pane-buttons",
               "type": "column",
               "size": {
-                "px": 152
+                "px": 148
               },
               "resizable": false,
               "window_drag": true,
@@ -343,7 +343,7 @@
                       "id": "review-inbox",
                       "type": "block",
                       "size": {
-                        "px": 116
+                        "px": 112
                       },
                       "content": {
                         "mod": "crest",
