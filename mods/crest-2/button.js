@@ -1,13 +1,13 @@
 // The review pane's button, for a bar of your layout (28 px square, icon
-// only): opens the review pane (mod review-pane) as a split to the right of
+// only): opens the review pane (mod crest-2) as a split to the right of
 // the focused pane, for the repo that pane is in; closes it if the shown tab
-// already has one. Lit while it's open. Key: `review-pane-button.toggle`.
+// already has one. Lit while it's open. Key: `crest-2.toggle`.
 
-import { View, div, svg } from "gpui-kit";
+import { div, svg } from "gpui-kit";
 import { focused, nextCommand, panes, run, spaces, theme } from "herdr";
 
-const PANE = "review-pane";
-const ICON = "mods/review-pane/icons/branch.svg";
+const PANE = "crest-2";
+const ICON = "mods/crest-2/icons/branch.svg";
 
 const shownTab = () => focused()?.tab ?? spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id ?? null;
 const openPane = () => {
@@ -34,8 +34,12 @@ function toggle() {
   run("pane.split", { direction: "right", ...(from ? { pane: from.pane } : {}), mod: PANE, props: location() });
 }
 
-export default class ReviewPaneButton extends View {
-  init(_props, cx) {
+export class ReviewButton {
+  constructor(cx) {
+    this.init(cx);
+  }
+
+  init(cx) {
     cx.spawn(async (cx) => {
       for (;;) {
         if ((await nextCommand()) === "toggle") toggle();
@@ -46,7 +50,7 @@ export default class ReviewPaneButton extends View {
 
   render() {
     const t = theme(), on = Boolean(openPane());
-    return div().id("review-pane-button").size(28).flex_none().flex().items_center().justify_center().rounded(6)
+    return div().id("review-button").size(28).flex_none().flex().items_center().justify_center().rounded(6)
       .bg(on ? t.selected : t.chrome).text_color(on ? t.foreground : t.muted)
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
       .tooltip("Review pane")

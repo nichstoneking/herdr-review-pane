@@ -1,7 +1,7 @@
 // The review pane: every changed file of a repo stacked in one scrolling
 // view, each collapsible, unified or split, like Zed's `git: diff` and
 // `git: diff branch`. It opens as a split beside the focused pane
-// (its button, review-pane-button, runs `pane.split {direction: "right", mod: "review-pane", props: {cwd, on, space}}`).
+// (its button, the `button` part, runs `pane.split {direction: "right", mod: "crest-2", props: {cwd, on, space}}`).
 //
 // Scopes: Uncommitted (staged and unstaged, as separate entries; stage,
 // unstage, discard and commit work here) and Base (the working tree against
@@ -27,6 +27,8 @@ import { color, isDark, readable } from "./paint.js";
 import { addThread, agentMessage, agentName, agentsFor, anchorOf, notesKey, notesOf, openReviewTab, rangeOf, removeThreads } from "./review.js";
 import { checkoutPR, listPRs, prThreads, readPR, replyToThread, setResolved, submitReview, viewPR, viewerLogin } from "./github.js";
 import { InboxButton, InboxPopup } from "./inbox.js";
+import { ReviewButton } from "./button.js";
+import { Tabs } from "./tabs.js";
 import { COMPOSER, SIDE_PAD, composerView, threadHeight, threadView } from "./threads.js";
 
 const ROW = 18;      // a diff line
@@ -37,7 +39,7 @@ const MSG = 28;      // "Loading…" and other one-liners
 const GUTTER = 46;   // a line-number column
 const COL = 7.2;     // one monospace column at 12 px, for the sideways range
 const LOADS = 4;     // diffs loading at once
-const ICONS = "mods/review-pane/icons";
+const ICONS = "mods/crest-2/icons";
 
 const icon = (name, size, c) => svg(`${ICONS}/${name}.svg`).size(size).flex_none().text_color(c);
 const nbsp = (s) => s.replace(/ /g, " ");
@@ -68,6 +70,8 @@ function pairs(rows) {
 export default class ChangesTab extends View {
   init(initial, cx) {
     const p = props() ?? initial ?? {};
+    if (p.part === "tabs" || p.part === "tabs-menu") { this.part = new Tabs(cx); return; }
+    if (p.part === "button") { this.part = new ReviewButton(cx); return; }
     if (p.part === "inbox") { this.part = new InboxButton(cx); return; }
     if (p.part === "inbox-popup") { this.part = new InboxPopup(p, cx, this); return; }
     this.cwd = p.cwd ?? null;
@@ -119,7 +123,7 @@ export default class ChangesTab extends View {
     this.over = {};           // which popup trigger the pointer is on
     this.refresh(cx);
     cx.timer.every(this.on ? 5000 : 4000, (cx) => this.refresh(cx));
-    // What the buttons do, as commands (`review-pane.<command>`), for keys.json or scripts:
+    // What the buttons do, as commands (`crest-2.pane.<command>`), for keys.json or scripts:
     // scope:worktree|branch, base:<branch>|default, pick-base, view:split|unified, collapse, expand, toggle-all, refresh;
     // select:<path>:<row>:<row> (rows of the file's diff), draft:<text>, send:agent|comment|reply,
     // reply:<GitHub thread id> (the box under it), resolve:<GitHub thread id> (or unresolve), delete:<thread id>,
@@ -127,7 +131,8 @@ export default class ChangesTab extends View {
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
-        const [what, ...rest] = c.split(":");
+        if (!c.startsWith("pane.")) continue;
+        const [what, ...rest] = c.slice("pane.".length).split(":");
         const arg = rest.join(":");
         if (what === "scope") this.setScope(arg === "branch" ? "branch" : "worktree", cx);
         else if (what === "base") this.setBase(arg && arg !== "default" ? arg : null, cx);
@@ -781,7 +786,7 @@ export default class ChangesTab extends View {
     else if (!this.files.length) body = this.note(t, this.scope === "worktree" ? "No uncommitted changes" : `No changes since ${st.base?.label ?? "the base"}`);
     else body = v_flex().flex_1().min_h(0).font_family(font).text_size(12).child(this.scroll.view(t, (i) => this.item(b.items[i], t, cx)));
     return v_flex()
-      .id("review-pane")
+      .id("review-pane-view")
       .on_size_change((size, cx) => {
         const width = unzoom(size.width);
         if (width !== this.width) { this.width = width; cx.notify(); }

@@ -5,7 +5,7 @@ import { git, message } from "./engine.js";
 import { checkoutPR, inbox, nextInbox, repoSlug } from "./github.js";
 import { openReviewTab } from "./review.js";
 
-const ICONS = "mods/review-pane/icons";
+const ICONS = "mods/crest-2/icons";
 const LOCAL = {};
 const POPUP_W = 560;
 const POPUP_H = 480;
@@ -95,7 +95,7 @@ export class InboxButton {
   open() {
     const b = this.anchor, zoom = Number(settings().zoom ?? 1);
     const at = b ? { at: { x: Math.max(8, b.x + b.width - POPUP_W * zoom), y: b.y + b.height + 4 * zoom } } : {};
-    openOverlay({ mod: "review-pane", kind: "popup", width: POPUP_W, height: POPUP_H, ...at, props: { part: "inbox-popup", here: location() } });
+    openOverlay({ mod: "crest-2", kind: "popup", width: POPUP_W, height: POPUP_H, ...at, props: { part: "inbox-popup", here: location() } });
   }
 
   render() {

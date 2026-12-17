@@ -1,5 +1,5 @@
 {
   "global": {
-    "cmd-shift-g": "review-pane-button.toggle"
+    "cmd-shift-g": "crest-2.toggle"
   }
 }
