@@ -1,16 +1,26 @@
-# Review pane for Herdr
+# Crest 2 for Herdr
 
-A [Herdr](https://herdr.dev) mod: a code-review pane that splits in beside your terminal. Every changed file stacked in one scrolling view (unified or split, syntax colors, changed words marked), comments on lines sent straight to the agent in your space, and pull-request reviews in their own worktree and tab: GitHub's threads on their lines, reply, resolve, pending comments, and Comment / Approve / Request changes. An Inbox lists, across all of GitHub, the PRs waiting for your review and the unresolved comments on yours.
+A [Herdr](https://herdr.dev) space: the `crest-2` layout and the mods it needs. Its own mod, `crest-2`, bundles the tab bar, an Inbox button, a review-pane toggle and a code-review pane that splits in beside your terminal. Every changed file is stacked in one scrolling view (unified or split, syntax colors, changed words marked), comments on lines go straight to the agent in your space, and pull-request reviews open in their own worktree and tab: GitHub's threads on their lines, reply, resolve, pending comments, and Comment / Approve / Request changes. An Inbox lists, across all of GitHub, the PRs waiting for your review and the unresolved comments on yours.
 
 ![Review pane](preview.png)
+
+## Contents
+
+| Path | What |
+|---|---|
+| `layouts/crest-2.json` | the layout |
+| `mods/crest-2/` | tab bar, Inbox, review-pane button and review pane in one mod |
+| `mods/files`, `peek`, `sheet-pane`, `sheet-side` | Herdr's shipped mods, as this layout was built against them |
+| `keys.json` | `cmd-shift-g` → `crest-2.toggle` |
+| `skills/` | agent skills |
 
 ## Install
 
 Tell your Herdr agent:
 
-> Add the mod herdr.dev/mods/nichstoneking/herdr-review-pane
+> Add the layout from this repo
 
-or point it at this repo. It copies `mods/review-pane` and `mods/review-pane-button` into `~/.config/herdr-app/mods/`, puts the button and the Inbox block (see `RECIPE.md`) in a bar of your layout, and adds `cmd-shift-g` from `keys.json` (asking first if you use that key).
+or point it at this repo. It copies `layouts/crest-2.json` into `~/.config/herdr-app/layouts/` and each folder in `mods/` into `~/.config/herdr-app/mods/` (the four shipped mods only if your Herdr lacks them, or renamed if yours differ), adds `cmd-shift-g` from `keys.json` (asking first if you use that key), then runs `layout.switch {name: "crest-2"}`.
 
 `RECIPE.md` is the full brief: what it looks like, how it behaves, and how it's built.
 
@@ -21,7 +31,7 @@ or point it at this repo. It copies `mods/review-pane` and `mods/review-pane-but
 
 ## What it runs
 
-It runs `git`, `gh`, `sh` and `awk` in your repos (on other machines through Herdr), writes a worktree per reviewed PR under `~/.herdr/worktrees` (or your `worktrees.directory`), and types into your agents' terminals only when you press **Send to agent**. Reviews, replies and resolves go to GitHub only when you press their buttons.
+The `crest-2` mod runs `git`, `gh`, `sh` and `awk` in your repos (on other machines through Herdr), writes a worktree per reviewed PR under `~/.herdr/worktrees` (or your `worktrees.directory`), and types into your agents' terminals only when you press **Send to agent**. Reviews, replies and resolves go to GitHub only when you press their buttons.
 
 ## Credits
 
