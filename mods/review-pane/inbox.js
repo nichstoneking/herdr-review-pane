@@ -9,6 +9,7 @@ const ICONS = "mods/review-pane/icons";
 const LOCAL = {};
 const POPUP_W = 560;
 const POPUP_H = 480;
+const COUNT_W = 24;
 
 const counts = (d) => ({
   asked: d ? d.review.filter((p) => p.direct).length : 0,
@@ -100,7 +101,8 @@ export class InboxButton {
   render() {
     const t = theme(), { asked, waiting } = counts(this.data), n = asked + waiting;
     const tip = this.busy ? `Checking out #${this.busy}…` : this.error ? `The inbox didn't load: ${this.error}` : "Across GitHub: pull requests waiting for your review, and unresolved comments on yours";
-    return h_flex().id("review-inbox").size_full().items_center().justify_end().pr(6).child(
+    const slot = () => div().flex_none().w(COUNT_W).h(16).flex().items_center().justify_center();
+    return h_flex().id("review-inbox").size_full().items_center().justify_end().child(
       h_flex().id("review-inbox-button").h(28).px(9).gap(6).flex_none().items_center().rounded(7).text_size(12.5)
         .text_color(this.error ? t.blocked : t.muted)
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
@@ -109,8 +111,8 @@ export class InboxButton {
         .on_click(() => this.open())
         .child(svg(`${ICONS}/inbox.svg`).size(14))
         .child("Inbox")
-        .when(Boolean(this.busy), (e) => e.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-        .when(n > 0 && !this.busy, (e) => e.child(div().flex_none().h(16).px(5).flex().items_center().rounded(8).bg(t.accent)
+        .when(Boolean(this.busy), (e) => e.child(slot().child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900))))
+        .when(n > 0 && !this.busy, (e) => e.child(slot().rounded(8).bg(t.accent)
           .text_size(10.5).text_color(t.accent_foreground).child(String(n)))),
     );
   }
