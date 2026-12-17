@@ -1,7 +1,7 @@
 // The review pane: every changed file of a repo stacked in one scrolling
 // view, each collapsible, unified or split, like Zed's `git: diff` and
 // `git: diff branch`. It opens as a split beside the focused pane
-// (its button, the `button` part, runs `pane.split {direction: "right", mod: "crest-2", props: {cwd, on, space}}`).
+// (its button, the `button` part, runs `pane.split {direction: "right", mod: "crest", props: {cwd, on, space}}`).
 //
 // Scopes: Uncommitted (staged and unstaged, as separate entries; stage,
 // unstage, discard and commit work here) and Base (the working tree against
@@ -39,7 +39,7 @@ const MSG = 28;      // "Loading…" and other one-liners
 const GUTTER = 46;   // a line-number column
 const COL = 7.2;     // one monospace column at 12 px, for the sideways range
 const LOADS = 4;     // diffs loading at once
-const ICONS = "mods/crest-2/icons";
+const ICONS = "mods/crest/icons";
 
 const icon = (name, size, c) => svg(`${ICONS}/${name}.svg`).size(size).flex_none().text_color(c);
 const nbsp = (s) => s.replace(/ /g, " ");
@@ -123,7 +123,7 @@ export default class ChangesTab extends View {
     this.over = {};           // which popup trigger the pointer is on
     this.refresh(cx);
     cx.timer.every(this.on ? 5000 : 4000, (cx) => this.refresh(cx));
-    // What the buttons do, as commands (`crest-2.pane.<command>`), for keys.json or scripts:
+    // What the buttons do, as commands (`crest.pane.<command>`), for keys.json or scripts:
     // scope:worktree|branch, base:<branch>|default, pick-base, view:split|unified, collapse, expand, toggle-all, refresh;
     // select:<path>:<row>:<row> (rows of the file's diff), draft:<text>, send:agent|comment|reply,
     // reply:<GitHub thread id> (the box under it), resolve:<GitHub thread id> (or unresolve), delete:<thread id>,

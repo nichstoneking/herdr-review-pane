@@ -1,6 +1,6 @@
-# Crest 2
+# Crest
 
-A Herdr space: the `crest-2` layout (sidebar, a tab bar with panel buttons, Files and review-pane buttons, the pane header) plus the mods it needs. The one custom mod, `crest-2`, holds the tab bar, the Inbox button, the review-pane toggle and the code-review pane itself (below). `files`, `peek`, `sheet-pane` and `sheet-side` are Herdr's shipped mods, kept here as the copies this layout was built against; `layouts/crest-2.json` is the layout.
+A Herdr space: the `crest` layout (sidebar, a tab bar with panel buttons, Files and review-pane buttons, the pane header) plus the mods it needs. The one custom mod, `crest`, holds the tab bar, the Inbox button, the review-pane toggle and the code-review pane itself (below). `files`, `peek`, `sheet-pane` and `sheet-side` are Herdr's shipped mods, kept here as the copies this layout was built against; `layouts/crest.json` is the layout.
 
 # Review pane
 
@@ -35,23 +35,23 @@ The pane opens to the right of the focused pane (a normal split, so it gets the 
 
 ## Built from
 
-- `mods/crest-2/` (`"focusable": true`): one mod, split by props `part` in `main.js`: no `part` is the review pane, `tabs` the tab bar (`tabs.js`, `tabs-sidebar.js`, `foot-left.svg`, `foot-right.svg`; the hidden-tabs popup is `tabs-menu`), `button` the review-pane toggle (`button.js`), `inbox` and `inbox-popup` the Inbox (`inbox.js`). The pane's props are `{cwd, on, space, pr?}`; `pr` is `{number, title, url, author, base, headRef, head, repo}`.
+- `mods/crest/` (`"focusable": true`): one mod, split by props `part` in `main.js`: no `part` is the review pane, `tabs` the tab bar (`tabs.js`, `tabs-sidebar.js`, `foot-left.svg`, `foot-right.svg`; the hidden-tabs popup is `tabs-menu`), `button` the review-pane toggle (`button.js`), `inbox` and `inbox-popup` the Inbox (`inbox.js`). The pane's props are `{cwd, on, space, pr?}`; `pr` is `{number, title, url, author, base, headRef, head, repo}`.
   - `engine.js`: all git work through `exec` (with `on` for other machines): `git status --porcelain=v2 -z --untracked-files=all --no-renames`, `diff --numstat`, `hash-object` (to notice edits), `merge-base`, `for-each-ref`, `rev-list --count`, `diff -U3` (`--no-index` for untracked) parsed into rows; `add -A`, `restore --staged`, `restore`, `clean -f`, `commit`; `awk` for line counts; the editor from the login shell; `hc(["send", address, text])`.
   - `highlight.js`: a line tokenizer by file extension (C-like, Python, hash-comment, JSON, YAML, CSS, HTML/XML, SQL, Lua, Markdown) with One Dark / One Light colors, carrying block comments and multi-line strings to the next line.
   - `github.js`: `gh` (also `/opt/homebrew/bin/gh`, `/usr/local/bin/gh`): `pr list`, `pr view`, `repo view`, `api user`, GraphQL `reviewThreads`, `search` (`user-review-requested:@me`, `review-requested:@me`, `author:@me`, 50 each), `addPullRequestReviewThreadReply`, `resolveReviewThread` / `unresolveReviewThread`, and `POST /repos/{repo}/pulls/{n}/reviews`. Review payloads go through `/bin/sh` and `base64 -d`.
   - `review.js`: selection to anchor (side, lines, snippet), re-anchoring, the agent message, the pending comments in the shared value `review-pane.comments`, and the review's tab (`openReviewTab`).
-  - `inbox.js`: the Inbox. Props `{part: "inbox"}` is the bar button, and `{part: "inbox-popup", here: {cwd, on, space}}` the popup (`openOverlay`, kind `popup`). Its block, beside the review-pane button: `{ "id": "review-inbox", "type": "block", "size": { "px": 106 }, "content": { "mod": "crest-2", "props": { "part": "inbox" } } }`. Command `crest-2.inbox` opens the popup (at the pointer).
+  - `inbox.js`: the Inbox. Props `{part: "inbox"}` is the bar button, and `{part: "inbox-popup", here: {cwd, on, space}}` the popup (`openOverlay`, kind `popup`). Its block, beside the review-pane button: `{ "id": "review-inbox", "type": "block", "size": { "px": 106 }, "content": { "mod": "crest", "props": { "part": "inbox" } } }`. Command `crest.inbox` opens the popup (at the pointer).
   - `threads.js`, `scroller.js` (its own virtual list: every item's height is known, text is wrapped by column count), `paint.js`, `zoom.js`, `icons/` (Lucide).
   - `herdr`: `exec`, `hc`, `watchFolder`, `shared` / `setShared`, `agents`, `panes`, `spaces`, `focused`, `knownAgents`, `readTextFile`, `appHome`, `settings`, `theme`, `notify`, `nextCommand`, `props`, `window`, `checking`, `openOverlay` / `closeOverlay`; commands `pane.split`, `tab.new`, `tab.select`, `terminal.open`.
-- `button.js`: a 28 px icon button for a bar of your layout. Its block: `{ "id": "review-pane-button", "type": "block", "size": { "px": 36 }, "content": { "mod": "crest-2", "props": { "part": "button" } } }`, next to the Inbox. Command `crest-2.toggle`.
-- The tab bar block: `{ "id": "tabs", "type": "block", "size": { "weight": 1 }, "window_drag": true, "content": { "mod": "crest-2", "props": { "part": "tabs" } } }`.
-- `keys.json`: `cmd-shift-g` → `crest-2.toggle`.
-- Commands reach every shown copy of a mod, so each part answers only its own: `toggle` (button), `inbox` (Inbox button), and the pane's under a `pane.` prefix (for keys and scripts), `crest-2.pane.<command>`: `scope:worktree|branch`, `base:<branch>|default`, `pick-base`, `view:split|unified`, `collapse`, `expand`, `toggle-all`, `refresh`, `select:<path>:<row>:<row>`, `draft:<text>`, `send:agent|comment|reply`, `reply:<thread id>`, `resolve:<thread id>`, `delete:<id>`, `prs`, `pr:<number>`, `review`, `review:COMMENT|APPROVE|REQUEST_CHANGES[:<summary>]`. The tab bar and popups take none.
+- `button.js`: a 28 px icon button for a bar of your layout. Its block: `{ "id": "review-pane-button", "type": "block", "size": { "px": 36 }, "content": { "mod": "crest", "props": { "part": "button" } } }`, next to the Inbox. Command `crest.toggle`.
+- The tab bar block: `{ "id": "tabs", "type": "block", "size": { "weight": 1 }, "window_drag": true, "content": { "mod": "crest", "props": { "part": "tabs" } } }`.
+- `keys.json`: `cmd-shift-g` → `crest.toggle`.
+- Commands reach every shown copy of a mod, so each part answers only its own: `toggle` (button), `inbox` (Inbox button), and the pane's under a `pane.` prefix (for keys and scripts), `crest.pane.<command>`: `scope:worktree|branch`, `base:<branch>|default`, `pick-base`, `view:split|unified`, `collapse`, `expand`, `toggle-all`, `refresh`, `select:<path>:<row>:<row>`, `draft:<text>`, `send:agent|comment|reply`, `reply:<thread id>`, `resolve:<thread id>`, `delete:<id>`, `prs`, `pr:<number>`, `review`, `review:COMMENT|APPROVE|REQUEST_CHANGES[:<summary>]`. The tab bar and popups take none.
 
 ## Watch out
 
 - The button must sit in a block that's always shown: commands only reach visible mods, and the pane itself can't open itself.
-- Mods can't import another mod's files, so the tab bar, button, Inbox and pane are one mod, `crest-2`, and the layout's blocks are that mod with `part` props.
+- Mods can't import another mod's files, so the tab bar, button, Inbox and pane are one mod, `crest`, and the layout's blocks are that mod with `part` props.
 - The list is virtual: every row needs a fixed height. Thread heights come from wrapping the text by column count (mono font, 7.2 px a column at 12 px); a proportional font breaks that.
 - `gh api` puts GitHub's error in stdout, its stderr only says "Unprocessable Entity (HTTP 422)". `--slurp` doesn't exist in older `gh` (2.45 on Ubuntu); the threads come from GraphQL instead.
 - GitHub refuses approving or requesting changes on your own PR; comments on lines far from a change ("show the whole file") may be refused too.

@@ -119,11 +119,11 @@ export const agentName = (a) => `${a.program?.name ?? a.app ?? "agent"} · ${a.a
 // The review's tab in this space: the reviewer agent left, a review pane
 // in PR mode right. Already open: go there.
 export async function openReviewTab(dir, info, { on, space, root }, cx) {
-  const split = (pane) => run("pane.split", { pane, direction: "right", mod: "crest-2", props: { cwd: dir, on, space, pr: info } });
+  const split = (pane) => run("pane.split", { pane, direction: "right", mod: "crest", props: { cwd: dir, on, space, pr: info } });
   const open = panes().find((p) => p.cwd === dir || p.cwd?.startsWith(`${dir}/`));
   if (open) {
     run("tab.select", { id: open.tab });
-    if (!panes().some((p) => p.tab === open.tab && p.mod === "crest-2")) split(open.pane);
+    if (!panes().some((p) => p.tab === open.tab && p.mod === "crest")) split(open.pane);
     return;
   }
   // The reviewer: the program of the space's agent if it's one you can start, else your most picked.

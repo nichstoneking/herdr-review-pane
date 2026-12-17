@@ -303,7 +303,7 @@
               "id": "tabs",
               "type": "block",
               "content": {
-                "mod": "crest-2",
+                "mod": "crest",
                 "props": {
                   "part": "tabs"
                 }
@@ -346,7 +346,7 @@
                         "px": 106
                       },
                       "content": {
-                        "mod": "crest-2",
+                        "mod": "crest",
                         "props": {
                           "part": "inbox"
                         }
@@ -359,7 +359,7 @@
                         "px": 36
                       },
                       "content": {
-                        "mod": "crest-2",
+                        "mod": "crest",
                         "props": {
                           "part": "button"
                         }
@@ -510,5 +510,5 @@
     16
   ],
   "preview": "mods/sheet-tabs/preview.svg",
-  "title": "Crest 2"
+  "title": "Crest"
 }

@@ -1,13 +1,13 @@
 // The review pane's button, for a bar of your layout (28 px square, icon
-// only): opens the review pane (mod crest-2) as a split to the right of
+// only): opens the review pane (mod crest) as a split to the right of
 // the focused pane, for the repo that pane is in; closes it if the shown tab
-// already has one. Lit while it's open. Key: `crest-2.toggle`.
+// already has one. Lit while it's open. Key: `crest.toggle`.
 
 import { div, svg } from "gpui-kit";
 import { focused, nextCommand, panes, run, spaces, theme } from "herdr";
 
-const PANE = "crest-2";
-const ICON = "mods/crest-2/icons/branch.svg";
+const PANE = "crest";
+const ICON = "mods/crest/icons/branch.svg";
 
 const shownTab = () => focused()?.tab ?? spaces().find((s) => s.active)?.tabs.find((t) => t.active)?.id ?? null;
 const openPane = () => {
