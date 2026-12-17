@@ -102,8 +102,8 @@ export class InboxButton {
     const t = theme(), { asked, waiting } = counts(this.data), n = asked + waiting;
     const tip = this.busy ? `Checking out #${this.busy}…` : this.error ? `The inbox didn't load: ${this.error}` : "Across GitHub: pull requests waiting for your review, and unresolved comments on yours";
     const slot = () => div().flex_none().w(COUNT_W).h(16).flex().items_center().justify_center();
-    return h_flex().id("review-inbox").size_full().items_center().justify_end().child(
-      h_flex().id("review-inbox-button").h(28).px(9).gap(6).flex_none().items_center().rounded(7).text_size(12.5)
+    return h_flex().id("review-inbox").size_full().items_center().justify_start().child(
+      h_flex().id("review-inbox-button").h(28).w(104).px(9).justify_center().gap(6).flex_none().items_center().rounded(7).text_size(12.5)
         .text_color(this.error ? t.blocked : t.muted)
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .tooltip(tip)
